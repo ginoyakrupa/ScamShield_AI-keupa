@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="gu-Latn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScamShield AI</title>
+<link rel="icon" href="/static/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef8;--card:#fff;--ink:#132046;--soft:#56618a;--blue:#2846d8;--c:#2846d8}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1533;--card:#18214a;--ink:#eef1ff;--soft:#aab3da;--blue:#5873ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:32px 20px 60px}
+h1{font-size:clamp(2.2rem,8vw,3.8rem);line-height:1.02;margin:40px 0 12px;font-weight:800;letter-spacing:-.02em}
+p{color:var(--soft)}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0}
+input{flex:1 1 240px;padding:16px;border:2px solid var(--ink);border-radius:8px;font:inherit;background:var(--card);color:var(--ink)}
+button{padding:16px 24px;border:0;border-radius:8px;background:var(--blue);color:#fff;font:600 1rem inherit;font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+#result{background:var(--card);border-radius:14px;padding:24px;border-top:10px solid var(--c)}
+#score{font-size:4.5rem;font-weight:800;color:var(--c);line-height:1}
+.bar{height:14px;background:var(--bg);border-radius:9px;overflow:hidden;margin:12px 0}
+#fill{height:100%;background:var(--c);transition:width .6s}
+#link{font-size:1.15rem;word-break:break-all;color:var(--soft)}
+mark{background:var(--c);color:#fff;padding:1px 5px;border-radius:4px;font-weight:600}
+#history button{display:flex;justify-content:space-between;gap:12px;width:100%;background:var(--card);color:var(--ink);margin-bottom:6px;text-align:left;word-break:break-all}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+<main>
+<strong><img src="/static/icon.png" alt="" width="28" height="28" style="vertical-align:middle"> ScamShield AI</strong>
+<h1>Link kholta pehla check karo.</h1>
+<p>Koi pan URL paste karo. Ketlu safe chhe ane shu jokham chhe te juo.</p>
+<form id="form"><input id="url" aria-label="URL" placeholder="amaz0n-offer.xyz" required><button id="go">Check karo</button></form>
+<div id="error" role="alert"></div>
+<section id="result" hidden aria-live="polite">
+<div id="score"></div><h2 id="verdict"></h2>
+<div class="bar"><div id="fill"></div></div>
+<p>Asli domain (lal/lilo bhag) dhyan thi vancho:</p><div id="link"></div>
+<ul id="reasons"></ul>
+</section>
+<h3>Haal ma check karela</h3><div id="history"><p>Haji kai check karyu nathi.</p></div>
+<p><small id="info">Aa andaaj chhe, guarantee nathi.</small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const colors={SAFE:"#12854a",SAVDHAN:"#b96a00",DANGER:"#cc2b36"};
+const load=()=>{try{return JSON.parse(localStorage.getItem("h"))||[]}catch{return[]}};
+function history_(){const h=load();if(!h.length)return;$("history").replaceChildren(...h.map(u=>{const b=document.createElement("button");b.textContent=u;b.onclick=()=>{$("url").value=u;run(u)};return b}))}
+async function run(u){
+ $("error").textContent="";$("go").textContent="Check thay chhe...";
+ try{
+  const res=await fetch("/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:u})});
+  const r=await res.json();if(!res.ok)throw Error(r.error);
+  document.documentElement.style.setProperty("--c",colors[r.verdict]);
+  $("result").hidden=false;$("score").textContent=r.safe+"% safe";
+  $("verdict").textContent=`${r.verdict} (jokham ${r.danger}%)`;$("fill").style.width=r.safe+"%";
+  const i=r.host.lastIndexOf(r.domain),m=document.createElement("mark");m.textContent=r.domain;
+  $("link").replaceChildren(r.host.slice(0,i),m);
+  $("reasons").replaceChildren(...r.reasons.map(t=>{const l=document.createElement("li");l.textContent=t;return l}));
+  try{localStorage.setItem("h",JSON.stringify([u,...load().filter(x=>x!==u)].slice(0,5)))}catch{}
+  history_();
+ }catch(e){$("result").hidden=true;$("error").textContent=e instanceof TypeError?"Server band chhe. python app.py chalavo.":e.message}
+ $("go").textContent="Check karo";
+}
+$("form").onsubmit=e=>{e.preventDefault();run($("url").value.trim())};
+fetch("/info").then(r=>r.json()).then(d=>$("info").textContent=`Demo data par accuracy ${d.accuracy}%. Aa andaaj chhe, guarantee nathi.`);
+history_();
+</script>
+</html>

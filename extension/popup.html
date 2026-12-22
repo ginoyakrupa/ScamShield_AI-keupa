@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+body{box-sizing:border-box;width:300px;margin:0;padding:16px;background:#132046;color:#fff;font:14px/1.5 system-ui;word-break:break-word}
+#score{font-size:44px;font-weight:800;line-height:1.1}
+.row{display:flex;justify-content:space-between;background:#ffffff18;border-radius:8px;padding:8px 12px;margin:6px 0}
+#fake{background:#cc2b36;border-radius:8px;padding:10px 12px}
+ul{padding-left:18px}
+</style>
+<strong><img src="icons/48.png" alt="" width="24" height="24" style="vertical-align:middle"> ScamShield AI</strong>
+<p id="status">Check thay chhe...</p>
+<div id="result" hidden>
+<div id="score"></div>
+<div class="row">Safe <b id="safe"></b></div>
+<div class="row">Fraud no jokham <b id="risk"></b></div>
+<div class="row">Result <b id="verdict"></b></div>
+<div id="fake" hidden></div>
+<ul id="reasons"></ul>
+</div>
+<script src="popup.js"></script>
